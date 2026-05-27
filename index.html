@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="রিলস মেকার">
+<meta name="theme-color" content="#00e5ff">
+<meta name="description" content="AI দিয়ে বাংলা টেক ভিডিও স্ক্রিপ্ট তৈরি করো">
+<title>বাংলা টেক রিলস মেকার</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #1e1e2e;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --green: #22c55e;
+    --red: #ef4444;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans Bengali', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(0,229,255,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(124,58,237,0.07) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Install Banner */
+  #installBanner {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 16px;
+    z-index: 100;
+    padding-bottom: calc(16px + var(--safe-bottom));
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .install-inner {
+    display: flex; align-items: center; gap: 12px; max-width: 600px; margin: 0 auto;
+  }
+  .install-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--accent2), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .install-text { flex: 1; }
+  .install-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .install-text span { font-size: 12px; color: var(--muted); }
+  .install-btns { display: flex; gap: 8px; }
+  .btn-install { background: var(--accent); color: #000; border: none; padding: 8px 16px; border-radius: 8px; font-family: 'Noto Sans Bengali', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .btn-dismiss { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 12px; border-radius: 8px; font-family: 'Noto Sans Bengali', sans-serif; font-size: 12px; cursor: pointer; }
+
+  /* iOS install guide */
+  #iosGuide {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--card);
+    border-top: 2px solid var(--accent);
+    padding: 20px 16px;
+    z-index: 100;
+    padding-bottom: calc(20px + var(--safe-bottom));
+  }
+  .ios-steps { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .ios-step { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .ios-num { width: 24px; height: 24px; background: var(--accent); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 16px; position: relative; z-index: 1; }
+
+  /* Header */
+  .header {
+    text-align: center; margin-bottom: 24px; padding: 24px 20px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    position: relative; overflow: hidden;
+  }
+  .header::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent), var(--accent3));
+  }
+  .header h1 {
+    font-size: 24px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
+  }
+  .header p { color: var(--muted); font-size: 13px; }
+  .badge {
+    display: inline-block; background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.3); color: var(--accent);
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; margin-bottom: 10px;
+  }
+  .header-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .btn-sm { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: 'Noto Sans Bengali', sans-serif; font-size: 12px; cursor: pointer; }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm.accent { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.08); }
+
+  /* Steps */
+  .steps { display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+  .step-btn {
+    flex: 1; min-width: 100px; padding: 9px 6px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--muted); font-family: 'Noto Sans Bengali', sans-serif; font-size: 12px;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .step-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.08); }
+  .step-num { display: block; font-size: 9px; opacity: 0.6; margin-bottom: 2px; }
+
+  /* Cards */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  input, textarea, select {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-family: 'Noto Sans Bengali', sans-serif;
+    font-size: 14px; padding: 10px 12px; margin-bottom: 14px; outline: none;
+    transition: border-color 0.2s; resize: vertical; -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { min-height: 70px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media(max-width:480px) { .row { grid-template-columns: 1fr; } }
+
+  /* Buttons */
+  .btn {
+    padding: 11px 20px; border-radius: 10px; border: none;
+    font-family: 'Noto Sans Bengali', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff; width: 100%; justify-content: center; font-size: 15px; padding: 14px;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .btn-green { background: rgba(34,197,94,0.15); border: 1px solid var(--green); color: var(--green); }
+  .btn-orange { background: rgba(245,158,11,0.15); border: 1px solid var(--accent3); color: var(--accent3); }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Loading */
+  .loading { display: none; text-align: center; padding: 24px; color: var(--muted); }
+  .loader {
+    width: 40px; height: 40px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .script-output { display: none; }
+  .scene-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .scene-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .scene-badge { background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4); color: #a78bfa; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .scene-time { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .scene-visual { font-size: 12px; color: var(--accent3); margin-bottom: 6px; background: rgba(245,158,11,0.08); padding: 5px 8px; border-radius: 6px; border-left: 3px solid var(--accent3); }
+  .scene-text { font-size: 14px; line-height: 1.8; color: var(--text); }
+  .scene-text[contenteditable="true"] { border: 1px dashed var(--accent); border-radius: 6px; padding: 8px; outline: none; }
+
+  .voice-section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 14px; }
+  .voice-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .progress-bar-wrap { flex: 1; height: 4px; background: var(--border); border-radius: 2px; min-width: 80px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 2px; width: 0%; transition: width 0.1s; }
+
+  .tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .tip-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .tip-icon { font-size: 26px; margin-bottom: 6px; }
+  .tip-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .tip-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .topic-chip { padding: 5px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; cursor: pointer; transition: all 0.2s; color: var(--muted); }
+  .topic-chip:active, .topic-chip.selected { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.08); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .notif {
+    position: fixed; bottom: calc(80px + var(--safe-bottom)); right: 16px;
+    background: var(--card); border: 1px solid var(--green); color: var(--green);
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 200;
+    transform: translateY(100px); transition: transform 0.3s;
+  }
+  .notif.show { transform: translateY(0); }
+
+  .hook-list { display: flex; flex-direction: column; gap: 8px; }
+  .hook-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px; cursor: pointer; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; }
+  .hook-item:active { border-color: var(--accent); color: var(--accent); }
+
+  .api-notice { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 10px; font-size: 12px; color: var(--accent3); margin-bottom: 14px; }
+  .offline-badge { display: none; background: rgba(34,197,94,0.15); border: 1px solid var(--green); color: var(--green); padding: 4px 10px; border-radius: 20px; font-size: 11px; }
+  .offline-badge.show { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- Install Banner (Android/Desktop) -->
+<div id="installBanner">
+  <div class="install-inner">
+    <div class="install-icon">🎬</div>
+    <div class="install-text">
+      <strong>Home Screen এ Install করো</strong>
+      <span>App এর মতো ব্যবহার করো, অফলাইনেও কাজ করে!</span>
+    </div>
+    <div class="install-btns">
+      <button class="btn-install" onclick="installApp()">Install</button>
+      <button class="btn-dismiss" onclick="dismissInstall()">পরে</button>
+    </div>
+  </div>
+</div>
+
+<!-- iOS Guide -->
+<div id="iosGuide">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <strong style="font-size:14px;">📱 iPhone এ Install করো</strong>
+    <button onclick="document.getElementById('iosGuide').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">×</button>
+  </div>
+  <div class="ios-steps">
+    <div class="ios-step"><span class="ios-num">১</span><span>নিচের <strong>Share</strong> বাটনে চাপো (□↑)</span></div>
+    <div class="ios-step"><span class="ios-num">২</span><span><strong>"Add to Home Screen"</strong> সিলেক্ট করো</span></div>
+    <div class="ios-step"><span class="ios-num">৩</span><span>উপরে <strong>"Add"</strong> চাপো — হয়ে গেলো!</span></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="header">
+    <div class="badge">🎬 Facebook Reels Special</div>
+    <h1>বাংলা টেক রিলস মেকার</h1>
+    <p>AI দিয়ে বাংলা টেক ভিডিও স্ক্রিপ্ট তৈরি করো — ফ্রি ও আনলিমিটেড</p>
+    <div class="header-actions">
+      <button class="btn-sm accent" id="installBtn" onclick="showInstallGuide()" style="display:none;">📲 Install করো</button>
+      <span class="offline-badge" id="offlineBadge">✅ অফলাইন Ready</span>
+    </div>
+  </div>
+
+  <div class="steps">
+    <button class="step-btn active" onclick="showPanel(0,this)"><span class="step-num">ধাপ ১</span>টপিক</button>
+    <button class="step-btn" onclick="showPanel(1,this)"><span class="step-num">ধাপ ২</span>স্ক্রিপ্ট</button>
+    <button class="step-btn" onclick="showPanel(2,this)"><span class="step-num">ধাপ ৩</span>ভয়েস</button>
+    <button class="step-btn" onclick="showPanel(3,this)"><span class="step-num">ধাপ ৪</span>প্রো টিপস</button>
+  </div>
+
+  <!-- Panel 0 -->
+  <div class="panel active" id="panel-0">
+    <div class="card">
+      <div class="card-title"><span>🎯</span> ভিডিও টপিক সেটআপ</div>
+      <div class="api-notice">⚡ ইন্টারনেট ছাড়াও Template স্ক্রিপ্ট পাবে। AI স্ক্রিপ্টের জন্য net লাগবে।</div>
+      <label>জনপ্রিয় সমস্যার ক্যাটাগরি</label>
+      <div class="topics">
+        <span class="topic-chip" onclick="selectTopic(this,'ফোন স্লো হয়ে গেছে')">📱 ফোন স্লো</span>
+        <span class="topic-chip" onclick="selectTopic(this,'ইন্টারনেট স্পিড কম')">🌐 ইন্টারনেট স্লো</span>
+        <span class="topic-chip" onclick="selectTopic(this,'ব্যাটারি দ্রুত শেষ হয়ে যাচ্ছে')">🔋 ব্যাটারি</span>
+        <span class="topic-chip" onclick="selectTopic(this,'ফোন গরম হয়ে যাচ্ছে')">🌡️ ফোন গরম</span>
+        <span class="topic-chip" onclick="selectTopic(this,'স্টোরেজ ভরে গেছে')">💾 স্টোরেজ</span>
+        <span class="topic-chip" onclick="selectTopic(this,'WiFi কানেক্ট হচ্ছে না')">📡 WiFi</span>
+        <span class="topic-chip" onclick="selectTopic(this,'ফোনের ক্যামেরা ব্লারি')">📷 ক্যামেরা</span>
+        <span class="topic-chip" onclick="selectTopic(this,'অ্যাপ ক্র্যাশ করছে')">💥 অ্যাপ ক্র্যাশ</span>
+        <span class="topic-chip" onclick="selectTopic(this,'স্ক্রিন ফ্রিজ হয়ে যাচ্ছে')">❄️ স্ক্রিন ফ্রিজ</span>
+        <span class="topic-chip" onclick="selectTopic(this,'ডেটা খরচ বেশি হচ্ছে')">📊 ডেটা খরচ</span>
+      </div>
+      <label>সমস্যার বিষয়</label>
+      <input type="text" id="problemTopic" placeholder="যেমন: ফোন স্লো হয়ে গেছে..."/>
+      <div class="row">
+        <div>
+          <label>ভিডিওর দৈর্ঘ্য</label>
+          <select id="videoDuration">
+            <option value="30">৩০ সেকেন্ড</option>
+            <option value="60" selected>৬০ সেকেন্ড (Best)</option>
+            <option value="90">৯০ সেকেন্ড</option>
+          </select>
+        </div>
+        <div>
+          <label>টোন / স্টাইল</label>
+          <select id="videoTone">
+            <option value="casual">ক্যাজুয়াল</option>
+            <option value="expert" selected>প্রফেশনাল</option>
+            <option value="funny">মজাদার</option>
+            <option value="urgent">জরুরি</option>
+          </select>
+        </div>
+      </div>
+      <label>অতিরিক্ত বিস্তারিত (ঐচ্ছিক)</label>
+      <textarea id="extraDetails" placeholder="যেমন: স্যামসাং ফোনের জন্য, ৩টা সমাধান..."></textarea>
+      <button class="btn btn-primary" onclick="generateScript()">✨ স্ক্রিপ্ট তৈরি করো</button>
+    </div>
+  </div>
+
+  <!-- Panel 1 -->
+  <div class="panel" id="panel-1">
+    <div class="card">
+      <div class="card-title"><span>📝</span> তোমার স্ক্রিপ্ট</div>
+      <div class="loading" id="loadingDiv">
+        <div class="loader"></div>
+        <p>AI স্ক্রিপ্ট তৈরি করছে...</p>
+      </div>
+      <div class="script-output" id="scriptOutput">
+        <div style="margin-bottom:14px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">📌 হুক লাইন — প্রথম ৩ সেকেন্ড</div>
+          <div id="hookLine" style="background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.3);padding:10px 14px;border-radius:8px;font-size:15px;font-weight:700;color:var(--accent);"></div>
+        </div>
+        <div id="scenesContainer"></div>
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn btn-green" onclick="copyScript()">📋 কপি করো</button>
+          <button class="btn btn-orange" onclick="generateScript()">🔄 নতুন</button>
+          <button class="btn btn-secondary" onclick="showPanel(2,document.querySelectorAll('.step-btn')[2])">▶ ভয়েস →</button>
+        </div>
+      </div>
+      <div id="emptyState" style="text-align:center;padding:32px;color:var(--muted);">
+        <div style="font-size:40px;margin-bottom:10px;">🎬</div>
+        <p style="font-size:14px;">প্রথমে টপিক সেট করো</p>
+        <button class="btn btn-secondary" style="margin-top:10px;" onclick="showPanel(0,document.querySelectorAll('.step-btn')[0])">← টপিক সেটআপ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 2 -->
+  <div class="panel" id="panel-2">
+    <div class="card">
+      <div class="card-title"><span>🎙️</span> ভয়েস ও রেকর্ডিং</div>
+      <div class="voice-section" style="margin-bottom:14px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:600;">🔊 স্ক্রিপ্ট শোনো (প্র্যাকটিস)</div>
+        <div class="voice-controls">
+          <button class="btn btn-primary" style="width:auto;padding:10px 16px;font-size:13px;" onclick="playVoice()">▶ বাজাও</button>
+          <button class="btn btn-secondary" style="padding:10px 14px;font-size:13px;" onclick="stopVoice()">⏹</button>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+          <span id="voiceTime" style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">0:00</span>
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+          <label style="margin:0;white-space:nowrap;">স্পিড:</label>
+          <input type="range" min="0.5" max="1.5" step="0.1" value="0.9" id="voiceRate" style="padding:0;height:4px;margin:0;" oninput="updateRate(this.value)">
+          <span id="rateLabel" style="font-size:12px;color:var(--muted);min-width:30px;">০.৯x</span>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div class="card-title" style="margin-bottom:10px;"><span>📹</span> ফ্রি রেকর্ডিং টুলস</div>
+        <div class="tip-grid">
+          <div class="tip-card"><div class="tip-icon">📱</div><div class="tip-title">CapCut</div><div class="tip-desc">ফ্রি, বাংলা সাবটাইটেল অটো, Reels টেমপ্লেট</div></div>
+          <div class="tip-card"><div class="tip-icon">💻</div><div class="tip-title">DaVinci</div><div class="tip-desc">PC তে ফ্রি, প্রফেশনাল, ওয়াটারমার্ক নেই</div></div>
+          <div class="tip-card"><div class="tip-icon">🎤</div><div class="tip-title">ElevenLabs</div><div class="tip-desc">১০K char/মাস ফ্রি, বাংলা AI ভয়েস</div></div>
+          <div class="tip-card"><div class="tip-icon">🖥️</div><div class="tip-title">OBS Studio</div><div class="tip-desc">স্ক্রিন রেকর্ড + ওয়েবক্যাম, পুরো ফ্রি</div></div>
+        </div>
+      </div>
+      <div class="card" style="background:var(--surface);">
+        <div class="card-title" style="margin-bottom:10px;"><span>🤖</span> ফ্রি AI ভয়েস</div>
+        <div class="hook-list">
+          <div class="hook-item"><span>🔵 ElevenLabs.io — বাংলা, ১০K/মাস ফ্রি</span><span style="font-size:11px;color:var(--green);">বেস্ট</span></div>
+          <div class="hook-item"><span>🟢 Google TTS — গুগল অ্যাকাউন্টে ফ্রি</span><span style="font-size:11px;color:var(--accent3);">ভালো</span></div>
+          <div class="hook-item"><span>🟡 TTSMaker.com — ওয়েবসাইট থেকে ডাউনলোড</span><span style="font-size:11px;color:var(--muted);">ঠিকআছে</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 3 -->
+  <div class="panel" id="panel-3">
+    <div class="card">
+      <div class="card-title"><span>🚀</span> Reels ভাইরাল টিপস</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="scene-card"><div class="scene-badge">হুক</div><div style="margin-top:8px;font-size:13px;line-height:1.7;"><strong style="color:var(--accent);">প্রথম ৩ সেকেন্ড সবকিছু!</strong><br>"তোমার ফোন কি স্লো? এই ৩টা কাজ করলে আজই ঠিক হবে!" — এই ধরনের হুক দিয়ে শুরু করো।</div></div>
+        <div class="scene-card"><div class="scene-badge">ভিজ্যুয়াল</div><div style="margin-top:8px;font-size:13px;line-height:1.7;"><strong style="color:var(--accent);">স্ক্রিন রেকর্ড সবচেয়ে ভালো!</strong><br>ফোনের স্ক্রিন রেকর্ড করো, হাত দেখাও, settings এ live দেখাও।</div></div>
+        <div class="scene-card"><div class="scene-badge">সাবটাইটেল</div><div style="margin-top:8px;font-size:13px;line-height:1.7;"><strong style="color:var(--accent);">৮৫% মানুষ মিউটে দেখে!</strong><br>CapCut এ অটো-সাবটাইটেল দাও। বড় ফন্ট, উজ্জ্বল রঙ।</div></div>
+        <div class="scene-card"><div class="scene-badge">পোস্টিং</div><div style="margin-top:8px;font-size:13px;line-height:1.7;"><strong style="color:var(--accent);">বেস্ট টাইম: রাত ৮-১০টা</strong><br>শনি-রবিবার দুপুর ১২টা এবং রাত ৮-১০টা সবচেয়ে বেশি reach পাবে।</div></div>
+        <div class="scene-card"><div class="scene-badge">সিরিজ</div><div style="margin-top:8px;font-size:13px;line-height:1.7;"><strong style="color:var(--accent);">সিরিজ বানাও, ফলোয়ার বাড়বে!</strong><br>"ফোনের ৭টা সমস্যা — Part 1" দিয়ে শুরু করো।</div></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="showPanel(0,document.querySelectorAll('.step-btn')[0])">🎬 নতুন ভিডিও বানাও</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif">✅ স্ক্রিপ্ট কপি হয়েছে!</div>
+
+<script>
+// ---- PWA Setup ----
+let deferredPrompt = null;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isInStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      document.getElementById('offlineBadge').classList.add('show');
+    }).catch(err => console.log('SW error:', err));
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!isInStandaloneMode) {
+    document.getElementById('installBanner').style.display = 'block';
+    document.getElementById('installBtn').style.display = 'inline-block';
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').style.display = 'none';
+  document.getElementById('installBtn').style.display = 'none';
+  showNotif('🎉 Install হয়ে গেছে!');
+});
+
+// Show iOS guide button if iOS and not standalone
+if (isIOS && !isInStandaloneMode) {
+  document.getElementById('installBtn').style.display = 'inline-block';
+}
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('installBanner').style.display = 'none';
+    });
+  }
+}
+
+function dismissInstall() {
+  document.getElementById('installBanner').style.display = 'none';
+}
+
+function showInstallGuide() {
+  if (isIOS) {
+    document.getElementById('iosGuide').style.display = 'block';
+  } else if (deferredPrompt) {
+    installApp();
+  }
+}
+
+// ---- App Logic ----
+let synth = window.speechSynthesis;
+let utterance = null;
+let voiceRate = 0.9;
+let speakTimer = null;
+
+function showPanel(idx, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + idx).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function selectTopic(el, topic) {
+  document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('problemTopic').value = topic;
+}
+
+async function generateScript() {
+  const topic = document.getElementById('problemTopic').value.trim();
+  if (!topic) { alert('আগে সমস্যার বিষয় লিখো!'); return; }
+  const duration = document.getElementById('videoDuration').value;
+  const tone = document.getElementById('videoTone').value;
+  const extra = document.getElementById('extraDetails').value.trim();
+  const toneMap = { casual:'বন্ধুর মতো আন্তরিক', expert:'প্রফেশনাল ও বিশ্বাসযোগ্য', funny:'মজাদার হিউমারসহ', urgent:'জরুরি সমস্যা-সমাধানমূলক' };
+
+  showPanel(1, document.querySelectorAll('.step-btn')[1]);
+  document.getElementById('loadingDiv').style.display = 'block';
+  document.getElementById('scriptOutput').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'none';
+
+  const prompt = `তুমি একজন বাংলা টেক কন্টেন্ট ক্রিয়েটর। Facebook Reels এর জন্য ${duration} সেকেন্ডের স্ক্রিপ্ট লিখো।
+সমস্যা: ${topic} | টোন: ${toneMap[tone]}${extra ? ' | বিস্তারিত: '+extra : ''}
+শুধু এই JSON দাও:
+{"hook":"৩ সেকেন্ডের হুক","scenes":[{"name":"সমস্যা পরিচয়","duration":"০-১৫ সেকেন্ড","visual":"কী দেখাবে","script":"বলার কথা"},{"name":"সমাধান ১","duration":"১৫-৩৫ সেকেন্ড","visual":"কী দেখাবে","script":"বলার কথা"},{"name":"সমাধান ২","duration":"৩৫-৫০ সেকেন্ড","visual":"কী দেখাবে","script":"বলার কথা"},{"name":"Call to Action","duration":"৫০-৬০ সেকেন্ড","visual":"শেষ স্ক্রিন","script":"বলার কথা"}]}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:1000, messages:[{role:"user",content:prompt}] })
+    });
+    const data = await res.json();
+    const text = data.content.map(i => i.text||'').join('');
+    const parsed = JSON.parse(text.replace(/```json|```/g,'').trim());
+    renderScript(parsed, topic);
+  } catch(e) {
+    renderScript(generateFallback(topic, tone), topic);
+  }
+}
+
+function generateFallback(topic, tone) {
+  return {
+    hook: `তোমার ${topic}? এই ভিডিও দেখলে আজই সমাধান পাবে!`,
+    scenes: [
+      { name:"সমস্যা পরিচয়", duration:"০-১৫ সেকেন্ড", visual:`${topic} এর live স্ক্রিন`, script:`আরে ভাই, ${topic} এই সমস্যায় কি তুমিও পড়েছো? চিন্তা নেই, আজকে আমি তোমাকে একদম সহজ সমাধান দেখাবো।` },
+      { name:"সমাধান ১", duration:"১৫-৩৫ সেকেন্ড", visual:"Settings এ যাওয়া দেখানো", script:"প্রথম কাজটা হলো Settings এ যাও। সেখানে একটু scroll করলেই দেখবে অপশনটা। এটা পরিবর্তন করলেই অনেকটা ঠিক হয়ে যাবে।" },
+      { name:"সমাধান ২", duration:"৩৫-৫০ সেকেন্ড", visual:"দ্বিতীয় সমাধান দেখানো", script:"এখন দ্বিতীয় কাজটা করো। এটা একটু অন্যরকম কিন্তু খুব কার্যকর। আমি নিজে এটা ব্যবহার করি।" },
+      { name:"Call to Action", duration:"৫০-৬০ সেকেন্ড", visual:"Channel logo", script:"কাজে লাগলে শেয়ার করো বন্ধুদের সাথে! কমেন্টে জানাও ঠিক হলো কিনা। আর এরকম টিপসের জন্য Follow করো!" }
+    ]
+  };
+}
+
+function renderScript(data, topic) {
+  document.getElementById('loadingDiv').style.display = 'none';
+  document.getElementById('scriptOutput').style.display = 'block';
+  document.getElementById('hookLine').textContent = data.hook;
+  const container = document.getElementById('scenesContainer');
+  container.innerHTML = '';
+  data.scenes.forEach(scene => {
+    const card = document.createElement('div');
+    card.className = 'scene-card';
+    card.innerHTML = `<div class="scene-header"><span class="scene-badge">${scene.name}</span><span class="scene-time">${scene.duration}</span></div><div class="scene-visual">🎥 ${scene.visual}</div><div class="scene-text" contenteditable="true">${scene.script}</div>`;
+    container.appendChild(card);
+  });
+}
+
+function copyScript() {
+  let script = `🎬 Facebook Reels Script\n🔥 HOOK: ${document.getElementById('hookLine').textContent}\n\n`;
+  document.querySelectorAll('.scene-card').forEach(card => {
+    script += `[${card.querySelector('.scene-badge').textContent}] ${card.querySelector('.scene-time').textContent}\n`;
+    script += `🎥 ${card.querySelector('.scene-visual').textContent}\n`;
+    script += `${card.querySelector('.scene-text').textContent}\n\n`;
+  });
+  navigator.clipboard.writeText(script).then(() => showNotif('✅ স্ক্রিপ্ট কপি হয়েছে!'));
+}
+
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 2500);
+}
+
+function getFullText() {
+  let t = document.getElementById('hookLine')?.textContent || '';
+  document.querySelectorAll('.scene-text').forEach(el => t += ' ' + el.textContent);
+  return t;
+}
+
+function playVoice() {
+  stopVoice();
+  const text = getFullText();
+  if (!text.trim()) { alert('আগে স্ক্রিপ্ট তৈরি করো!'); return; }
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'bn-BD'; utterance.rate = voiceRate; utterance.pitch = 1.05;
+  const voices = synth.getVoices();
+  const v = voices.find(v => v.lang.includes('bn') || v.lang.includes('hi'));
+  if (v) utterance.voice = v;
+  let start = Date.now();
+  const est = (text.length / 5) * (1 / voiceRate) * 1000;
+  const interval = setInterval(() => {
+    const el = Date.now() - start;
+    document.getElementById('progressBar').style.width = Math.min((el/est)*100,100)+'%';
+    const s = Math.floor(el/1000);
+    document.getElementById('voiceTime').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  }, 200);
+  utterance.onend = () => { clearInterval(interval); document.getElementById('progressBar').style.width='100%'; };
+  speakTimer = interval;
+  synth.speak(utterance);
+}
+
+function stopVoice() {
+  synth.cancel();
+  if (speakTimer) clearInterval(speakTimer);
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('voiceTime').textContent = '0:00';
+}
+
+function updateRate(val) {
+  voiceRate = parseFloat(val);
+  document.getElementById('rateLabel').textContent = val + 'x';
+}
+
+if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = ()=>{};
+</script>
+</body>
+</html>
